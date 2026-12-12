@@ -48,7 +48,7 @@
     $('#food-description').textContent = food[foodIndex].text.replace('\n', ' ');
     $('#food-meta').textContent = food[foodIndex].meta;
     $('#food-index').textContent = String(foodIndex + 1).padStart(2, '0');
-    $('.index-line i').style.width = ((foodIndex + 1) / food.length * 100) + '%';
+    $('.index-line i').style.transform = 'scaleX(' + ((foodIndex + 1) / food.length) + ')';
     if (!reduceMotion) $('.food-info').animate([{ opacity: .3, transform: 'translateY(7px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
   }
   $('.previous', carousel).addEventListener('click', () => showFood(foodIndex - 1));
@@ -56,6 +56,7 @@
   carousel.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); showFood(foodIndex + (e.key === 'ArrowRight' ? 1 : -1)); }
   });
+  showFood(0);
   let touchStart = null;
   $('.food-stage').addEventListener('pointerdown', e => { if (e.isPrimary) touchStart = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
   window.addEventListener('pointerup', e => {
