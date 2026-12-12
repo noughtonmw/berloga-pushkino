@@ -18,16 +18,6 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
   window.matchMedia('(min-width: 761px)').addEventListener('change', e => { if (e.matches) closeMenu(); });
 
-  const screen = $('.scene-screen');
-  const captions = { match: 'За наших!', music: 'Любимая играет', evening: 'Свои в сборе' };
-  $$('.remote button').forEach(button => button.addEventListener('click', () => {
-    $$('.remote button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-    screen.dataset.channel = button.dataset.channel;
-    $('.screen-caption').textContent = captions[button.dataset.channel];
-    screen.setAttribute('aria-label', captions[button.dataset.channel]);
-    if (!reduceMotion) screen.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
-  }));
-
   const food = [
     { name: 'Сырные палочки', text: 'Хрустящая корочка.\nТягучий сыр внутри.', meta: '180 г · 320 ₽' },
     { name: 'Куриные крылья', text: 'Горячие, румяные.\nСамое время подкрепиться.', meta: '250 г · 390 ₽' },
@@ -95,12 +85,34 @@
     dark: { title: 'Вкус с характером', text: 'Глубокий цвет, обжаренный солод и насыщенное послевкусие. Хорошо подходит к неспешному разговору.', alt: 'Бокал тёмного напитка' }
   };
   const drinkTabs = $$('.drink-tabs [role=tab]');
+  const drinkImages = $$('.drink-glass');
+  const drinkStage = $('.drink-visual');
+  let drinkIndex = 0;
+  // Every image keeps its own DOM layer. Returning to a drink never changes src
+  // or waits for a new decode; the same CSS transition handles every direction.
+  function prepareDrinks() {
+    drinkImages.forEach(image => {
+      image.loading = 'eager';
+      if (typeof image.decode === 'function') image.decode().catch(() => {});
+    });
+  }
+  if ('IntersectionObserver' in window) {
+    const drinkLoader = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { prepareDrinks(); drinkLoader.disconnect(); }
+    }, { rootMargin: '700px 0px' });
+    drinkLoader.observe($('.drinks'));
+  } else prepareDrinks();
   function selectDrink(button, focus = false) {
+    drinkIndex = drinkTabs.indexOf(button);
     drinkTabs.forEach(b => { const selected = b === button; b.setAttribute('aria-selected', String(selected)); b.tabIndex = selected ? 0 : -1; });
     const key = button.dataset.drink;
     const drink = drinks[key];
-    $('#drink-image').dataset.drink = key;
-    $('#drink-image').alt = drink.alt;
+    drinkImages.forEach((image, index) => {
+      const position = (index - drinkIndex + drinkImages.length) % drinkImages.length;
+      image.className = 'drink-glass ' + ['is-active', 'is-next', 'is-prev'][position];
+      image.setAttribute('aria-hidden', String(position !== 0));
+    });
+    $('.drinks').dataset.activeDrink = key;
     $('#drink-panel').setAttribute('aria-labelledby', button.id);
     $('#drink-panel h3').textContent = drink.title;
     $('#drink-panel p').textContent = drink.text;
@@ -117,6 +129,26 @@
       if (next !== undefined) { e.preventDefault(); selectDrink(drinkTabs[next], true); }
     });
   });
+  const moveDrink = direction => selectDrink(drinkTabs[(drinkIndex + direction + drinkTabs.length) % drinkTabs.length]);
+  $('.drink-previous').addEventListener('click', () => moveDrink(-1));
+  $('.drink-next').addEventListener('click', () => moveDrink(1));
+  drinkStage.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); moveDrink(e.key === 'ArrowRight' ? 1 : -1); }
+    if (e.key === 'Home') { e.preventDefault(); selectDrink(drinkTabs[0]); }
+    if (e.key === 'End') { e.preventDefault(); selectDrink(drinkTabs[drinkTabs.length - 1]); }
+  });
+  let drinkPointer = null;
+  drinkStage.addEventListener('pointerdown', e => {
+    if (e.isPrimary) drinkPointer = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  });
+  window.addEventListener('pointerup', e => {
+    if (!drinkPointer || drinkPointer.id !== e.pointerId) return;
+    const dx = e.clientX - drinkPointer.x, dy = e.clientY - drinkPointer.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) moveDrink(dx < 0 ? 1 : -1);
+    drinkPointer = null;
+  });
+  window.addEventListener('pointercancel', () => { drinkPointer = null; });
+  selectDrink(drinkTabs[0]);
 
   if ('IntersectionObserver' in window) {
     const call = $('.mobile-call');
@@ -129,7 +161,7 @@
     callObserver.observe($('.hero')); callObserver.observe($('.contacts'));
 
     if (!reduceMotion) {
-      const reveals = $$('.section-heading, .atmosphere-intro, .evening-photo, .evening-options, .drink-copy, .gallery-grid figure, .offer-copy, .hosts-photo, .hosts-copy, .contact-top, .contact-bottom');
+      const reveals = $$('.section-heading, .atmosphere-intro, .evening-photo, .evening-options, .drink-copy, .private-zone-copy, .private-zone-photo, .gallery-grid figure, .offer-copy, .hosts-photo, .hosts-copy, .contact-top, .contact-bottom');
       const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('reveal-visible'); observer.unobserve(entry.target); } });
       }, { threshold: .1, rootMargin: '0px 0px -25px 0px' });
@@ -139,16 +171,16 @@
 
   if (!reduceMotion && window.matchMedia('(min-width: 761px)').matches) {
     let ticking = false;
-    let heroInView = true;
-    const hero = $('.hero');
-    if ('IntersectionObserver' in window) new IntersectionObserver(entries => { heroInView = entries[0].isIntersecting; }).observe(hero);
+    let offerInView = false;
+    const offer = $('.offer');
+    if ('IntersectionObserver' in window) new IntersectionObserver(entries => { offerInView = entries[0].isIntersecting; }).observe(offer);
     window.addEventListener('scroll', () => {
-      if (ticking || !heroInView) return;
+      if (ticking || !offerInView) return;
       ticking = true;
       requestAnimationFrame(() => {
-        const progress = Math.min(window.scrollY / hero.offsetHeight, 1);
-        $('.beer-float').style.setProperty('--beer-y', (progress * 65) + 'px');
-        $('.beer-float').style.setProperty('--beer-r', (-8 + progress * 13) + 'deg');
+        const bounds = offer.getBoundingClientRect();
+        const progress = Math.max(0, Math.min(1, (innerHeight - bounds.top) / (innerHeight + bounds.height)));
+        offer.style.setProperty('--plate-shift', (progress * 28 - 14) + 'px');
         ticking = false;
       });
     }, { passive: true });
