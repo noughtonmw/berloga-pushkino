@@ -4,25 +4,28 @@
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
+  const header = $('.header');
   const menuButton = $('.menu-toggle');
   const mobileNav = $('#mobile-nav');
-  const closeMenu = () => { menuButton.setAttribute('aria-expanded', 'false'); menuButton.setAttribute('aria-label', 'Открыть меню'); mobileNav.hidden = true; document.body.classList.remove('menu-open'); };
+  const closeMenu = () => { menuButton.setAttribute('aria-expanded', 'false'); menuButton.setAttribute('aria-label', 'Открыть меню'); mobileNav.hidden = true; document.body.classList.remove('menu-open'); header.classList.remove('menu-expanded', 'is-hidden'); };
   menuButton.addEventListener('click', () => {
     const opening = menuButton.getAttribute('aria-expanded') !== 'true';
     menuButton.setAttribute('aria-expanded', String(opening));
     menuButton.setAttribute('aria-label', opening ? 'Закрыть меню' : 'Открыть меню');
     mobileNav.hidden = !opening;
     document.body.classList.toggle('menu-open', opening);
+    header.classList.toggle('menu-expanded', opening);
+    header.classList.remove('is-hidden');
   });
   $$('a', mobileNav).forEach(a => a.addEventListener('click', closeMenu));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
   window.matchMedia('(min-width: 761px)').addEventListener('change', e => { if (e.matches) closeMenu(); });
 
   const food = [
-    { name: 'Сырные палочки', text: 'Хрустящая корочка.\nТягучий сыр внутри.', meta: '180 г · 320 ₽' },
-    { name: 'Куриные крылья', text: 'Горячие, румяные.\nСамое время подкрепиться.', meta: '250 г · 390 ₽' },
-    { name: 'Картофель фри', text: 'В центр стола,\nрядом с любимым соусом.', meta: '150 г · 220 ₽' },
-    { name: 'Гренки с чесноком', text: 'Для длинных разговоров\nи любителей похрустеть.', meta: '150 г · 240 ₽' }
+    { name: 'Сырные палочки', text: 'Под хрустящей корочкой тянется горячий сыр.', meta: '180 г · 320 ₽' },
+    { name: 'Куриные крылья', text: 'Румяные горячие крылья подойдут, когда хочется подкрепиться.', meta: '250 г · 390 ₽' },
+    { name: 'Картофель фри', text: 'Поставьте картофель в центр стола и поделитесь с друзьями.', meta: '150 г · 220 ₽' },
+    { name: 'Гренки с чесноком', text: 'Хрустящие чесночные гренки удобно разделить на компанию.', meta: '150 г · 240 ₽' }
   ];
   let foodIndex = 0;
   const carousel = $('.food-carousel');
@@ -59,10 +62,10 @@
   window.addEventListener('pointercancel', () => { touchStart = null; });
 
   const plans = {
-    friends: { image: 'assets/interior-8.webp', alt: 'Уютный уголок с диванами для компании', caption: 'Свой стол. Свои люди.' },
-    match: { image: 'assets/interior-10.webp', alt: 'Телевизор для спортивных трансляций рядом с диванной зоной', caption: 'За наших. Вместе.' },
-    games: { image: 'assets/interior-9.webp', alt: 'Настольный футбол в Берлоге', caption: 'Вечер с азартом.' },
-    karaoke: { image: 'assets/interior-8.webp', alt: 'Стол для компании в Берлоге', caption: 'Ваш выход.' }
+    friends: { image: 'assets/interior-8.webp', alt: 'Уютный уголок с диванами для компании', caption: 'За этим столом удобно собраться с друзьями' },
+    match: { image: 'assets/interior-10.webp', alt: 'Телевизор для спортивных трансляций рядом с диванной зоной', caption: 'Трансляция на телевизоре в диванной зоне' },
+    games: { image: 'assets/interior-9.webp', alt: 'Настольный футбол в Берлоге', caption: 'Настольный футбол для дружеских соревнований' },
+    karaoke: { image: 'assets/interior-8.webp', alt: 'Стол для компании в Берлоге', caption: 'По выходным можно собраться на караоке' }
   };
   $$('[data-plan]').forEach(button => button.addEventListener('click', () => {
     $$('[data-plan]').forEach(b => {
@@ -80,9 +83,9 @@
   }));
 
   const drinks = {
-    light: { title: 'Лёгкое начало вечера', text: 'Золотистый цвет, мягкий солодовый вкус и знакомая хмелевая горчинка.', alt: 'Бокал светлого напитка' },
-    wheat: { title: 'Мягкое и округлое', text: 'Пшеничный характер, мягкая пена и деликатный аромат. Для тех, кто любит вкус помягче.', alt: 'Бокал пшеничного напитка' },
-    dark: { title: 'Вкус с характером', text: 'Глубокий цвет, обжаренный солод и насыщенное послевкусие. Хорошо подходит к неспешному разговору.', alt: 'Бокал тёмного напитка' }
+    light: { title: 'Светлое с мягкой горчинкой', text: 'Золотистый цвет, мягкий солодовый вкус и знакомая хмелевая горчинка.', alt: 'Бокал светлого напитка' },
+    wheat: { title: 'Пшеничное с мягким вкусом', text: 'Пшеничный характер, плотная пена и деликатный аромат подойдут тем, кто любит мягкий вкус.', alt: 'Бокал пшеничного напитка' },
+    dark: { title: 'Тёмное с обжаренным солодом', text: 'Глубокий цвет, вкус обжаренного солода и насыщенное послевкусие отличают тёмные сорта.', alt: 'Бокал тёмного напитка' }
   };
   const drinkTabs = $$('.drink-tabs [role=tab]');
   const drinkImages = $$('.drink-glass');
@@ -150,39 +153,88 @@
   window.addEventListener('pointercancel', () => { drinkPointer = null; });
   selectDrink(drinkTabs[0]);
 
-  if ('IntersectionObserver' in window) {
-    const call = $('.mobile-call');
-    let heroVisible = true, contactsVisible = false;
-    const callObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => { if (entry.target.classList.contains('hero')) heroVisible = entry.isIntersecting; else contactsVisible = entry.isIntersecting; });
-      call.classList.toggle('is-hidden', heroVisible || contactsVisible);
-    }, { threshold: .12 });
-    call.classList.add('is-hidden');
-    callObserver.observe($('.hero')); callObserver.observe($('.contacts'));
-
-    if (!reduceMotion) {
-      const reveals = $$('.section-heading, .atmosphere-intro, .evening-photo, .evening-options, .drink-copy, .private-zone-copy, .private-zone-photo, .gallery-grid figure, .offer-copy, .hosts-photo, .hosts-copy, .contact-top, .contact-bottom');
-      const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('reveal-visible'); observer.unobserve(entry.target); } });
-      }, { threshold: .1, rootMargin: '0px 0px -25px 0px' });
-      reveals.forEach(el => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('reveal-pending'); requestAnimationFrame(() => el.classList.add('reveal-ready')); observer.observe(el); } });
+  // Reveal only content that is outside the viewport. No-JS content stays visible.
+  if (!reduceMotion) {
+    $('.hero-copy').classList.add('is-introduced');
+    $('.hero-plaques').classList.add('is-introduced');
+    if ('IntersectionObserver' in window) {
+      const reveals = $$('.section-heading h2, .section-heading > p, .atmosphere-intro h2, .atmosphere-intro > p, .food-info, .evening-photo, .evening-options, .drink-copy h2, .drink-copy > p, .drink-tabs, .drink-description, .drink-controls, .private-zone-copy h2, .private-zone-copy > p, .private-zone-copy > .button, .private-zone-photo, .gallery-grid figure, .offer-copy h2, .offer-copy > p, .offer-copy > .button, .hosts-photo, .hosts-copy h2, .hosts-copy > p, .hosts-copy blockquote, .hosts-copy > .button, .contact-top h2, .contact-phone, .contact-address, .contact-invite, .social-block');
+      const revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('reveal-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .12, rootMargin: '0px' });
+      reveals.forEach((element, index) => {
+        if (element.getBoundingClientRect().top >= innerHeight) {
+          element.style.setProperty('--reveal-delay', (index % 3 * 70) + 'ms');
+          element.classList.add('reveal-pending', 'reveal-ready');
+          revealObserver.observe(element);
+        }
+      });
+      const inkObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-written');
+            inkObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .12, rootMargin: '0px' });
+      $$('h1 em, h2 em').forEach(element => {
+        element.style.setProperty('--ink-steps', String(Math.max(12, [...element.textContent.trim()].length)));
+        element.classList.add('ink-ready');
+        inkObserver.observe(element);
+      });
     }
   }
 
-  if (!reduceMotion && window.matchMedia('(min-width: 761px)').matches) {
-    let ticking = false;
-    let offerInView = false;
-    const offer = $('.offer');
-    if ('IntersectionObserver' in window) new IntersectionObserver(entries => { offerInView = entries[0].isIntersecting; }).observe(offer);
-    window.addEventListener('scroll', () => {
-      if (ticking || !offerInView) return;
-      ticking = true;
-      requestAnimationFrame(() => {
+  const hero = $('.hero');
+  const offer = $('.offer');
+  let heroInView = true, offerInView = false;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.target === hero) heroInView = entry.isIntersecting;
+        if (entry.target === offer) offerInView = entry.isIntersecting;
+      });
+    }).observe(hero);
+    new IntersectionObserver(entries => { offerInView = entries[0].isIntersecting; }).observe(offer);
+  }
+  let previousScroll = Math.max(0, window.scrollY);
+  let scrollTicking = false;
+  const mobileViewport = window.matchMedia('(max-width: 760px)');
+  const updateScroll = () => {
+    const currentScroll = Math.max(0, window.scrollY);
+    const delta = currentScroll - previousScroll;
+    header.classList.toggle('is-scrolled', currentScroll > 40);
+    const menuOpen = menuButton.getAttribute('aria-expanded') === 'true';
+    const headerFocused = header.contains(document.activeElement);
+    if (currentScroll < 90 || menuOpen || headerFocused || delta < -2) header.classList.remove('is-hidden');
+    else if (delta > 2) header.classList.add('is-hidden');
+    if (!reduceMotion) {
+      if (heroInView) {
+        const progress = Math.max(0, Math.min(1, currentScroll / hero.offsetHeight));
+        hero.style.setProperty('--glass-tilt', (progress * (mobileViewport.matches ? 2 : 4.5)) + 'deg');
+        hero.style.setProperty('--flight-rise', (-progress * (mobileViewport.matches ? 45 : 95)) + 'px');
+        hero.style.setProperty('--flight-opacity', String(.65 - progress * .15));
+      }
+      if (offerInView) {
         const bounds = offer.getBoundingClientRect();
         const progress = Math.max(0, Math.min(1, (innerHeight - bounds.top) / (innerHeight + bounds.height)));
         offer.style.setProperty('--plate-shift', (progress * 28 - 14) + 'px');
-        ticking = false;
-      });
-    }, { passive: true });
-  }
+      }
+    }
+    previousScroll = currentScroll;
+    scrollTicking = false;
+  };
+  header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(updateScroll);
+    }
+  }, { passive: true });
+  updateScroll();
 })();
